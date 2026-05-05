@@ -384,7 +384,10 @@ export default function App() {
           </div>
 
           <div className="flex items-center space-x-2 md:space-x-4">
-            <button className="hidden md:flex items-center justify-center p-2.5 rounded-full bg-brand-dark text-white hover:bg-brand-deep transition-colors">
+            <button 
+              aria-label="Call us"
+              className="hidden md:flex items-center justify-center p-2.5 rounded-full bg-brand-dark text-white hover:bg-brand-deep transition-colors"
+            >
               <Phone size={18} />
             </button>
             <button className="hidden sm:block bg-brand-orange hover:bg-brand-orange-soft text-white px-4 md:px-6 py-2 md:py-2.5 rounded-full text-sm md:text-base font-semibold transition-all">
@@ -392,6 +395,7 @@ export default function App() {
             </button>
             <button 
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
               className="lg:hidden p-2 text-brand-dark hover:bg-brand-sky/20 rounded-xl transition-colors"
             >
               {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -879,8 +883,17 @@ export default function App() {
                 Premium dental care for those who value health and aesthetics. Setting standards since 2008.
               </p>
               <div className="flex space-x-4">
-                {[Instagram, Facebook, Twitter].map((Icon, i) => (
-                  <a key={i} href="#" className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-brand-orange hover:border-brand-orange transition-all">
+                {[
+                  { Icon: Instagram, label: "Instagram" },
+                  { Icon: Facebook, label: "Facebook" },
+                  { Icon: Twitter, label: "Twitter" }
+                ].map(({ Icon, label }, i) => (
+                  <a 
+                    key={i} 
+                    href="#" 
+                    aria-label={label}
+                    className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-brand-orange hover:border-brand-orange transition-all"
+                  >
                     <Icon size={20} />
                   </a>
                 ))}
