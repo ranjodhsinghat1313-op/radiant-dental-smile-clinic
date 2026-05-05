@@ -8,6 +8,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { 
   Phone, 
   ArrowRight, 
+  Menu, 
+  X, 
   Star, 
   ChevronDown, 
   CheckCircle2, 
@@ -122,11 +124,11 @@ const ServiceCard = ({
   isHovered, 
   onHover 
 }: { 
-  service: Service; 
-  isHovered: boolean; 
+  service: Service;
+  isHovered: boolean;
   onHover: () => void;
-}) => {
-  return (
+  key?: React.Key;
+}) => {  return (
     <motion.div 
       className="relative h-[450px] rounded-[2.5rem] overflow-hidden cursor-pointer group shadow-lg"
       onMouseEnter={onHover}
@@ -181,10 +183,138 @@ const ServiceCard = ({
   );
 };
 
+const MobileServiceCard = ({ 
+  service 
+}: { 
+  service: Service;
+  key?: React.Key;
+}) => {
+  const [isInView, setIsInView] = useState(false);
+  
+  return (
+    <motion.div 
+      onViewportEnter={() => setIsInView(true)}
+      onViewportLeave={() => setIsInView(false)}
+      viewport={{ amount: 0.7 }}
+      className="relative shrink-0 w-[80vw] h-[400px] rounded-[2.5rem] overflow-hidden snap-center shadow-xl"
+      animate={{ 
+        width: isInView ? '85vw' : '80vw',
+        scale: isInView ? 1 : 0.95
+      }}
+      transition={{ type: "spring", stiffness: 150, damping: 20 }}
+    >
+      <img src={service.image} alt={service.title} className="absolute inset-0 w-full h-full object-cover" />
+      <div className={`absolute inset-0 bg-gradient-to-t from-brand-deep/90 via-brand-deep/20 to-transparent transition-opacity duration-500 ${isInView ? 'opacity-100' : 'opacity-80'}`} />
+      
+      <div className="absolute inset-0 p-8 flex flex-col justify-end text-white">
+        <motion.h3 
+          className="font-bold text-2xl mb-2"
+          animate={{ y: isInView ? 0 : 20 }}
+        >
+          {service.title}
+        </motion.h3>
+        
+        <AnimatePresence>
+          {isInView && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.4 }}
+            >
+              <p className="text-brand-sky/90 text-sm mb-6 leading-relaxed line-clamp-3">
+                {service.description}
+              </p>
+              <button className="flex items-center space-x-2 text-brand-orange-soft font-bold">
+                <span>See Details</span>
+                <ArrowRight size={16} />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.div>
+  );
+};
+
+const MobileDoctorCard = ({ 
+  doctor 
+}: { 
+  doctor: Doctor;
+  key?: React.Key;
+}) => {
+  const [isInView, setIsInView] = useState(false);
+  
+  return (
+    <motion.div 
+      onViewportEnter={() => setIsInView(true)}
+      onViewportLeave={() => setIsInView(false)}
+      viewport={{ amount: 0.7 }}
+      className="relative shrink-0 w-[80vw] h-[450px] rounded-[2.5rem] overflow-hidden snap-center shadow-xl bg-brand-sky/10"
+      animate={{ 
+        width: isInView ? '85vw' : '80vw',
+        scale: isInView ? 1 : 0.95
+      }}
+      transition={{ type: "spring", stiffness: 150, damping: 20 }}
+    >
+      <img 
+        src={doctor.image} 
+        alt={doctor.name} 
+        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700" 
+        style={{ scale: isInView ? 1.05 : 1 }}
+        onError={(e) => {
+          (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(doctor.name)}&background=8FB6E8&color=fff&size=512`;
+        }}
+      />
+      <div className={`absolute inset-0 bg-gradient-to-t from-brand-deep/95 via-brand-deep/30 to-transparent transition-opacity duration-500 ${isInView ? 'opacity-100' : 'opacity-80'}`} />
+      
+      <div className="absolute top-6 right-6 z-10">
+        <div className="bg-white/90 backdrop-blur-md px-4 py-2 rounded-2xl flex items-center space-x-2 shadow-lg">
+          <Star className="text-brand-orange fill-brand-orange" size={16} />
+          <span className="font-bold text-brand-dark">4.9</span>
+        </div>
+      </div>
+
+      <div className="absolute inset-0 p-8 flex flex-col justify-end text-white">
+        <motion.div
+           animate={{ y: isInView ? 0 : 20 }}
+           transition={{ duration: 0.5 }}
+        >
+          <p className="text-brand-orange font-bold text-sm uppercase tracking-wider mb-1">{doctor.specialty}</p>
+          <h3 className="font-bold text-3xl mb-3">
+            {doctor.name}
+          </h3>
+        </motion.div>
+        
+        <AnimatePresence>
+          {isInView && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.4 }}
+            >
+              <p className="text-brand-sky/90 text-sm mb-6 leading-relaxed">
+                {doctor.bio}
+              </p>
+              <div className="flex space-x-4">
+                <button className="bg-white text-brand-deep px-6 py-2.5 rounded-full font-bold text-sm shadow-lg">
+                  Book Session
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.div>
+  );
+};
+
 const FAQItem = ({ 
   faq 
 }: { 
   faq: FAQ;
+  key?: React.Key;
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   return (
@@ -219,6 +349,7 @@ const FAQItem = ({
 export default function App() {
   const [hoveredServiceId, setHoveredServiceId] = useState<number | null>(1);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
@@ -227,21 +358,21 @@ export default function App() {
   }, []);
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen overflow-x-hidden">
       {/* 2) MAIN NAVBAR */}
-      <header className="fixed top-6 left-0 right-0 z-50 flex justify-center px-4 md:px-8">
+      <header className="fixed top-4 md:top-6 left-0 right-0 z-50 flex justify-center px-4 md:px-8">
         <motion.nav 
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className={`w-full max-w-7xl flex items-center justify-between px-6 py-4 rounded-3xl transition-all duration-300 ${
-            isScrolled ? 'bg-white/90 backdrop-blur-md shadow-lg py-3' : 'bg-white shadow-sm'
+          className={`w-full max-w-7xl flex items-center justify-between px-4 md:px-6 py-3 md:py-4 rounded-2xl md:rounded-3xl transition-all duration-300 ${
+            isScrolled || isMobileMenuOpen ? 'bg-white shadow-lg py-3' : 'bg-white/95 backdrop-blur-sm shadow-sm'
           }`}
         >
           <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-brand-deep rounded-lg flex items-center justify-center">
-              <Smile className="text-white" size={20} />
+            <div className="w-8 h-8 bg-brand-deep rounded-lg flex items-center justify-center shrink-0">
+              <Smile className="text-white" size={18} />
             </div>
-            <span className="text-xl font-bold tracking-tight">Radiant Smile</span>
+            <span className="text-lg md:text-xl font-bold tracking-tight whitespace-nowrap">Radiant Smile</span>
           </div>
 
           <div className="hidden lg:flex items-center space-x-8 text-brand-dark/80 font-medium">
@@ -252,15 +383,50 @@ export default function App() {
             <a href="#faq" className="hover:text-brand-deep transition-colors">FAQ</a>
           </div>
 
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2 md:space-x-4">
             <button className="hidden md:flex items-center justify-center p-2.5 rounded-full bg-brand-dark text-white hover:bg-brand-deep transition-colors">
-              <Phone size={20} />
+              <Phone size={18} />
             </button>
-            <button className="bg-brand-orange hover:bg-brand-orange-soft text-white px-6 py-2.5 rounded-full font-semibold transition-all hover:scale-105">
-              Book Appointment
+            <button className="hidden sm:block bg-brand-orange hover:bg-brand-orange-soft text-white px-4 md:px-6 py-2 md:py-2.5 rounded-full text-sm md:text-base font-semibold transition-all">
+              Book Now
+            </button>
+            <button 
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="lg:hidden p-2 text-brand-dark hover:bg-brand-sky/20 rounded-xl transition-colors"
+            >
+              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>
         </motion.nav>
+
+        {/* Mobile Menu Overlay */}
+        <AnimatePresence>
+          {isMobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="absolute top-full left-4 right-4 mt-2 bg-white rounded-2xl shadow-2xl overflow-hidden lg:hidden border border-brand-sky/20"
+            >
+              <div className="flex flex-col p-6 space-y-4">
+                {['Home', 'Services', 'About', 'Doctors', 'FAQ'].map((item) => (
+                  <a 
+                    key={item}
+                    href={`#${item.toLowerCase()}`}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="text-lg font-semibold text-brand-dark/80 hover:text-brand-deep py-2 border-b border-brand-sky/10 last:border-0"
+                  >
+                    {item}
+                  </a>
+                ))}
+                <button className="bg-brand-deep text-white w-full py-4 rounded-xl font-bold flex items-center justify-center space-x-2">
+                  <Phone size={18} />
+                  <span>Call Us Now</span>
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* 3) HERO SECTION */}
@@ -300,23 +466,23 @@ export default function App() {
               initial={{ y: 80, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-              className="text-7xl md:text-[140px] font-extrabold text-white leading-[0.82] tracking-tighter mb-24 select-none"
+              className="text-5xl sm:text-7xl md:text-[140px] font-extrabold text-white leading-[1.1] md:leading-[0.82] tracking-tighter mb-12 md:mb-24 select-none"
             >
               Presenting <br />
               <span className="text-white drop-shadow-2xl">Radiant Smile</span>
             </motion.h1>
 
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-12">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 md:gap-12">
               <motion.div
                 initial={{ x: -50, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                className="order-2 lg:order-1"
+                className="order-2 lg:order-1 flex justify-center lg:justify-start"
               >
-                <button className="group relative flex items-center bg-white text-brand-dark pl-8 pr-2 py-2 rounded-full transition-all hover:bg-brand-orange-soft hover:text-white shadow-2xl">
-                  <span className="text-xl font-bold mr-16 tracking-tight">Book A Call</span>
-                  <div className="h-12 w-12 bg-brand-orange rounded-full flex items-center justify-center transition-all group-hover:scale-105 group-hover:rotate-45 shadow-lg">
-                    <ArrowRight className="text-white" size={22} />
+                <button className="group relative flex items-center bg-white text-brand-dark pl-6 pr-1.5 py-1.5 md:pl-8 md:pr-2 md:py-2 rounded-full transition-all hover:bg-brand-orange-soft hover:text-white shadow-2xl">
+                  <span className="text-lg md:text-xl font-bold mr-10 md:mr-16 tracking-tight">Book A Call</span>
+                  <div className="h-10 w-10 md:h-12 md:w-12 bg-brand-orange rounded-full flex items-center justify-center transition-all group-hover:scale-105 group-hover:rotate-45 shadow-lg shrink-0">
+                    <ArrowRight className="text-white" size={20} />
                   </div>
                 </button>
               </motion.div>
@@ -354,15 +520,15 @@ export default function App() {
             whileInView={{ y: 0, opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
-            className="text-center mb-20"
+            className="text-center mb-12 md:mb-20"
           >
             <span className="text-brand-orange font-bold uppercase tracking-widest text-sm mb-4 block">Our Expertise</span>
-            <h2 className="text-5xl md:text-6xl font-bold text-brand-dark mb-6 tracking-tight">Expert care for every smile</h2>
-            <p className="text-brand-muted text-xl max-w-2xl mx-auto">From preventive care to advanced cosmetic procedures, we offer a comprehensive range of dental solutions tailored to your needs.</p>
+            <h2 className="text-4xl md:text-6xl font-bold text-brand-dark mb-6 tracking-tight px-4 md:px-0">Expert care for every smile</h2>
+            <p className="text-brand-muted text-lg md:text-xl max-w-2xl mx-auto px-4 md:px-0">From preventive care to advanced cosmetic procedures, we offer a comprehensive range of dental solutions tailored to your needs.</p>
           </motion.div>
 
           <motion.div 
-            className="flex space-x-6 h-[450px]"
+            className="hidden lg:flex space-x-6 h-[450px]"
             layout
             transition={{ 
               duration: 0.8, 
@@ -378,6 +544,16 @@ export default function App() {
               />
             ))}
           </motion.div>
+
+          {/* Mobile Horizontal Scroll */}
+          <div className="lg:hidden -mx-6 px-6 flex space-x-6 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-8">
+            {services.map((service) => (
+              <MobileServiceCard 
+                key={service.id} 
+                service={service} 
+              />
+            ))}
+          </div>
         </div>
       </motion.section>
 
@@ -419,37 +595,39 @@ export default function App() {
               whileInView={{ x: 0, opacity: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-              className="space-y-8"
+              className="space-y-6 md:space-y-8"
             >
-              <span className="bg-brand-sky text-brand-deep px-4 py-2 rounded-full text-sm font-bold uppercase tracking-wider">Premium Clinic</span>
-              <h2 className="text-5xl font-bold leading-tight tracking-tight text-brand-dark">Setting new standards in modern dental medicine</h2>
-              <p className="text-brand-muted text-lg leading-relaxed">
+              <div className="flex">
+                <span className="bg-brand-sky text-brand-deep px-4 py-2 rounded-full text-xs md:text-sm font-bold uppercase tracking-wider">Premium Clinic</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight tracking-tight text-brand-dark">Setting new standards in modern dental medicine</h2>
+              <p className="text-brand-muted text-base md:text-lg leading-relaxed">
                 At Radiant Smile, we combine artistic excellence with clinical precision. Our state-of-the-art facility is designed to offer you the most advanced treatments in a luxurious, anxiety-free environment.
               </p>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4">
                 {[
                   { title: "Modern Equipment", desc: "Latest Digital Technology", icon: <Shield className="text-brand-medium" /> },
                   { title: "Experienced Team", desc: "Top-rated professionals", icon: <Stethoscope className="text-brand-medium" /> },
                   { title: "Pain-free", desc: "Gentle treatment methods", icon: <Smile className="text-brand-medium" /> },
                   { title: "Personalized", desc: "Custom treatment plans", icon: <CheckCircle2 className="text-brand-medium" /> }
                 ].map((item, idx) => (
-                  <div key={idx} className="flex space-x-4">
-                    <div className="w-12 h-12 bg-brand-sky rounded-2xl flex items-center justify-center shrink-0">
+                  <div key={idx} className="flex space-x-4 items-center sm:items-start">
+                    <div className="w-10 h-10 md:w-12 md:h-12 bg-brand-sky rounded-2xl flex items-center justify-center shrink-0">
                       {item.icon}
                     </div>
                     <div>
-                      <h4 className="font-bold text-brand-dark">{item.title}</h4>
-                      <p className="text-sm text-brand-muted">{item.desc}</p>
+                      <h4 className="font-bold text-brand-dark text-sm md:text-base">{item.title}</h4>
+                      <p className="text-xs md:text-sm text-brand-muted">{item.desc}</p>
                     </div>
                   </div>
                 ))}
               </div>
 
-              <div className="pt-8">
-                <button className="bg-brand-deep hover:bg-brand-dark text-white px-8 py-4 rounded-full font-bold transition-all hover:translate-x-2 flex items-center space-x-3 group">
+              <div className="pt-6 md:pt-8 flex flex-col sm:flex-row gap-4">
+                <button className="bg-brand-deep hover:bg-brand-dark text-white px-6 md:px-8 py-3.5 md:py-4 rounded-full font-bold transition-all hover:translate-x-2 flex items-center justify-center space-x-3 group text-sm md:text-base w-full sm:w-auto">
                   <span>Learn more about us</span>
-                  <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                 </button>
               </div>
             </motion.div>
@@ -459,14 +637,14 @@ export default function App() {
 
       {/* 6) TREATMENT HIGHLIGHTS */}
       <motion.section 
-        className="py-32 bg-brand-sky/10"
+        className="py-16 md:py-32 bg-brand-sky/10"
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true }}
         transition={{ duration: 1 }}
       >
         <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
             {[
               { title: "Preventive care", desc: "Maintaining your smile's health through regular checkups." },
               { title: "Cosmetic dentistry", desc: "Custom veneers and whitening for a flawless appearance." },
@@ -480,13 +658,13 @@ export default function App() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: idx * 0.1 }}
                 whileHover={{ y: -10 }}
-                className="bg-white p-10 rounded-[2.5rem] shadow-sm hover:shadow-xl transition-all duration-300 border border-brand-sky/20"
+                className="bg-white p-8 md:p-10 rounded-[2rem] md:rounded-[2.5rem] shadow-sm hover:shadow-xl transition-all duration-300 border border-brand-sky/20"
               >
-                <div className="w-12 h-12 bg-brand-sky/30 rounded-2xl flex items-center justify-center mb-8">
-                  <div className="w-6 h-6 bg-brand-medium rounded-full opacity-50" />
+                <div className="w-10 h-10 md:w-12 md:h-12 bg-brand-sky/30 rounded-xl md:rounded-2xl flex items-center justify-center mb-6 md:mb-8">
+                  <div className="w-5 h-5 md:w-6 md:h-6 bg-brand-medium rounded-full opacity-50" />
                 </div>
-                <h3 className="text-2xl font-bold mb-4 text-brand-dark">{feature.title}</h3>
-                <p className="text-brand-muted leading-relaxed">{feature.desc}</p>
+                <h3 className="text-xl md:text-2xl font-bold mb-3 md:mb-4 text-brand-dark">{feature.title}</h3>
+                <p className="text-sm md:text-base text-brand-muted leading-relaxed">{feature.desc}</p>
               </motion.div>
             ))}
           </div>
@@ -507,13 +685,13 @@ export default function App() {
             whileInView={{ y: 0, opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
-            className="text-center mb-20"
+            className="text-center mb-16 md:mb-20"
           >
-            <h2 className="text-5xl font-bold tracking-tight text-brand-dark">How it works</h2>
+            <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-brand-dark">How it works</h2>
             <p className="text-brand-muted mt-4">Simple steps towards your dream smile</p>
           </motion.div>
           
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 relative">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 md:gap-8 relative px-4 md:px-0">
             <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-brand-sky/30 hidden md:block -z-10" />
             {[
               { step: "01", title: "Consultation", desc: "Meet our specialists to discuss your goals." },
@@ -527,10 +705,10 @@ export default function App() {
                 whileInView={{ scale: 1, opacity: 1 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: idx * 0.15 }}
-                className="bg-brand-offwhite p-8 rounded-3xl border border-brand-sky/10 relative group hover:bg-brand-sky/20 transition-colors cursor-default"
+                className="bg-brand-offwhite p-6 md:p-8 rounded-3xl border border-brand-sky/10 relative group hover:bg-brand-sky/20 transition-colors cursor-default shadow-sm"
               >
-                <span className="text-6xl font-bold text-brand-sky/20 absolute -top-4 -left-4 group-hover:text-brand-orange/10 transition-colors">{item.step}</span>
-                <h4 className="text-xl font-bold mb-3 mt-4 text-brand-deep">{item.title}</h4>
+                <span className="text-4xl md:text-6xl font-bold text-brand-sky/20 absolute -top-2 -left-2 md:-top-4 md:-left-4 group-hover:text-brand-orange/10 transition-colors">{item.step}</span>
+                <h4 className="text-lg md:text-xl font-bold mb-3 mt-4 text-brand-deep">{item.title}</h4>
                 <p className="text-brand-muted text-sm leading-relaxed">{item.desc}</p>
               </motion.div>
             ))}
@@ -539,7 +717,7 @@ export default function App() {
       </motion.section>
       <motion.section 
         id="doctors" 
-        className="py-32 bg-brand-offwhite"
+        className="py-20 md:py-32 bg-brand-offwhite"
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true }}
@@ -551,19 +729,19 @@ export default function App() {
             whileInView={{ y: 0, opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
-            className="flex flex-col md:flex-row md:items-end md:justify-between mb-16 space-y-6 md:space-y-0"
+            className="flex flex-col md:flex-row md:items-end md:justify-between mb-12 md:mb-16 space-y-4 md:space-y-0"
           >
             <div>
-              <h2 className="text-5xl font-bold tracking-tight text-brand-dark">Meet our experts</h2>
-              <p className="text-brand-muted mt-4">Professionalism you can trust</p>
+              <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-brand-dark">Meet our experts</h2>
+              <p className="text-brand-muted mt-2 md:mt-4 text-sm md:text-base">Professionalism you can trust</p>
             </div>
-            <button className="text-brand-deep font-bold flex items-center space-x-2 border-b-2 border-brand-deep pb-1 hover:text-brand-dark hover:border-brand-dark transition-all group">
+            <button className="text-brand-deep font-bold flex items-center space-x-2 border-b-2 border-brand-deep pb-1 hover:text-brand-dark hover:border-brand-dark transition-all group w-fit">
               <span>View all team members</span>
               <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
             </button>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+          <div className="hidden md:grid grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
             {doctors.map((doctor, idx) => (
               <motion.div 
                 key={doctor.id} 
@@ -573,7 +751,7 @@ export default function App() {
                 transition={{ duration: 0.8, delay: idx * 0.1 }}
                 className="group cursor-pointer"
               >
-                <div className="relative rounded-[3rem] overflow-hidden mb-6 aspect-[4/5] shadow-lg bg-brand-sky/20">
+                <div className="relative rounded-[2rem] md:rounded-[3rem] overflow-hidden mb-5 md:mb-6 aspect-[4/5] shadow-lg bg-brand-sky/20">
                   <img 
                     src={doctor.image} 
                     alt={doctor.name} 
@@ -582,54 +760,64 @@ export default function App() {
                       (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(doctor.name)}&background=8FB6E8&color=fff&size=512`;
                     }}
                   />
-                  <div className="absolute top-6 right-6 bg-white/90 backdrop-blur-md px-4 py-2 rounded-2xl flex items-center space-x-2 shadow-lg">
+                  <div className="absolute top-4 right-4 md:top-6 md:right-6 bg-white/90 backdrop-blur-md px-3 py-1.5 md:px-4 md:py-2 rounded-xl md:rounded-2xl flex items-center space-x-2 shadow-lg scale-90 md:scale-100">
                     <Star className="text-brand-orange fill-brand-orange" size={16} />
-                    <span className="font-bold text-brand-dark">4.9/5</span>
+                    <span className="font-bold text-brand-dark text-sm md:text-base">4.9/5</span>
                   </div>
                 </div>
-                <h3 className="text-2xl font-bold text-brand-dark group-hover:text-brand-deep transition-colors">{doctor.name}</h3>
-                <p className="text-brand-orange font-semibold mb-3">{doctor.specialty}</p>
-                <p className="text-brand-muted leading-snug">{doctor.bio}</p>
+                <h3 className="text-xl md:text-2xl font-bold text-brand-dark group-hover:text-brand-deep transition-colors mb-0.5">{doctor.name}</h3>
+                <p className="text-brand-orange font-semibold text-sm md:text-base mb-3">{doctor.specialty}</p>
+                <p className="text-brand-muted leading-relaxed text-sm md:text-base line-clamp-2 md:line-clamp-none">{doctor.bio}</p>
               </motion.div>
+            ))}
+          </div>
+
+          {/* Mobile Horizontal Scroll for Doctors */}
+          <div className="md:hidden -mx-6 px-6 flex space-x-6 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-8">
+            {doctors.map((doctor) => (
+              <MobileDoctorCard 
+                key={doctor.id} 
+                doctor={doctor} 
+              />
             ))}
           </div>
         </div>
       </motion.section>
 
       {/* 9) TESTIMONIALS SECTION */}
-      <section className="py-32 bg-white">
+      <section className="py-20 md:py-32 bg-white">
         <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
-            <div className="lg:col-span-1">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 md:gap-16">
+            <div className="lg:col-span-1 text-center lg:text-left">
               <span className="text-brand-orange font-bold uppercase tracking-widest text-sm mb-4 block">Trust</span>
-              <h2 className="text-5xl font-bold tracking-tight text-brand-dark mb-8">What our patients say</h2>
-              <div className="flex items-center space-x-6">
-                <div className="flex -space-x-4">
+              <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-brand-dark mb-8">What our patients say</h2>
+              <div className="flex items-center justify-center lg:justify-start space-x-6">
+                <div className="flex -space-x-3 md:-space-x-4">
                   {[1,2,3,4].map(idx => (
-                    <img key={idx} src={`https://i.pravatar.cc/100?u=${idx}`} className="w-14 h-14 rounded-full border-4 border-white object-cover" />
+                    <img key={idx} src={`https://i.pravatar.cc/100?u=${idx}`} className="w-10 w-10 md:w-14 md:h-14 rounded-full border-2 md:border-4 border-white object-cover" />
                   ))}
-                  <div className="w-14 h-14 rounded-full border-4 border-white bg-brand-sky flex items-center justify-center text-brand-deep font-bold text-sm">
+                  <div className="w-10 h-10 md:w-14 md:h-14 rounded-full border-2 md:border-4 border-white bg-brand-sky flex items-center justify-center text-brand-deep font-bold text-sm">
                     +2k
                   </div>
                 </div>
-                <div>
-                  <p className="font-bold text-brand-dark">Happy Patients</p>
-                  <p className="text-sm text-brand-muted">Join them today</p>
+                <div className="text-left">
+                  <p className="font-bold text-brand-dark text-sm md:text-base">Happy Patients</p>
+                  <p className="text-xs md:text-sm text-brand-muted">Join them today</p>
                 </div>
               </div>
             </div>
-            <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
               {testimonials.map((t) => (
-                <div key={t.id} className="bg-brand-sky/10 p-10 rounded-[2.5rem] border border-brand-sky/20 hover:border-brand-medium transition-colors">
+                <div key={t.id} className="bg-brand-sky/10 p-8 md:p-10 rounded-[2rem] md:rounded-[2.5rem] border border-brand-sky/20 hover:border-brand-medium transition-colors">
                   <div className="flex space-x-1 mb-6">
                     {[...Array(t.rating)].map((_, i) => (
                       <Star key={i} size={20} className="text-brand-orange fill-brand-orange" />
                     ))}
                   </div>
-                  <p className="text-lg leading-relaxed text-brand-dark mb-8 italic">"{t.text}"</p>
+                  <p className="text-base md:text-lg leading-relaxed text-brand-dark mb-6 md:mb-8 italic leading-relaxed">"{t.text}"</p>
                   <div>
-                    <h4 className="font-bold text-brand-deep">{t.name}</h4>
-                    <p className="text-sm text-brand-muted">{t.role}</p>
+                    <h4 className="font-bold text-brand-deep text-sm md:text-base">{t.name}</h4>
+                    <p className="text-xs md:text-sm text-brand-muted">{t.role}</p>
                   </div>
                 </div>
               ))}
@@ -639,14 +827,14 @@ export default function App() {
       </section>
 
       {/* 10) FAQ SECTION */}
-      <section id="faq" className="py-32 bg-brand-offwhite">
+      <section id="faq" className="py-20 md:py-32 bg-brand-offwhite text-center sm:text-left">
         <div className="container mx-auto px-6">
           <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-5xl font-bold tracking-tight text-brand-dark mb-4">Frequently asked</h2>
-              <p className="text-brand-muted">Got questions? We've got answers.</p>
+            <div className="text-center mb-12 md:mb-16">
+              <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-brand-dark mb-4">Frequently asked</h2>
+              <p className="text-brand-muted text-sm md:text-base">Got questions? We've got answers.</p>
             </div>
-            <div className="bg-white p-10 md:p-16 rounded-[3rem] shadow-sm">
+            <div className="bg-white p-6 md:p-16 rounded-[2rem] md:rounded-[3rem] shadow-sm">
               {faqs.map((faq) => (
                 <FAQItem key={faq.id} faq={faq} />
               ))}
@@ -656,15 +844,15 @@ export default function App() {
       </section>
 
       {/* 11) BOOKING CTA SECTION */}
-      <section className="py-32 container mx-auto px-6">
-        <div className="bg-brand-deep rounded-[4rem] p-12 md:p-24 relative overflow-hidden flex flex-col md:flex-row items-center justify-between text-white">
+      <section className="py-20 md:py-32 container mx-auto px-4 md:px-6">
+        <div className="bg-brand-deep rounded-[2.5rem] md:rounded-[4rem] p-10 md:p-24 relative overflow-hidden flex flex-col md:flex-row items-center justify-between text-white shadow-2xl">
           <div className="absolute inset-0 bg-gradient-to-br from-brand-deep via-brand-deep to-brand-medium opacity-50" />
-          <div className="relative z-10 text-center md:text-left max-w-xl mb-12 md:mb-0">
-            <h2 className="text-5xl md:text-6xl font-bold mb-6 leading-tight tracking-tight">Your perfect smile <br />is one click away</h2>
-            <p className="text-brand-sky text-xl opacity-90 leading-relaxed">Book a consultation today and take the first step towards dental health and aesthetic perfection.</p>
+          <div className="relative z-10 text-center md:text-left max-w-xl mb-10 md:mb-0">
+            <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold mb-4 md:mb-6 leading-tight tracking-tight">Your perfect smile <br className="hidden sm:block" />is one click away</h2>
+            <p className="text-brand-sky text-base md:text-xl opacity-90 leading-relaxed max-w-md mx-auto md:mx-0">Book a consultation today and take the first step towards dental health and aesthetic perfection.</p>
           </div>
-          <div className="relative z-10">
-            <button className="bg-brand-orange hover:bg-brand-orange-soft text-white px-12 py-6 rounded-full text-2xl font-bold transition-all hover:scale-105 shadow-2xl flex items-center space-x-4">
+          <div className="relative z-10 w-full md:w-auto">
+            <button className="bg-brand-orange hover:bg-brand-orange-soft text-white px-8 md:px-12 py-4 md:py-6 rounded-full text-lg md:text-2xl font-bold transition-all hover:scale-105 shadow-2xl flex items-center justify-center space-x-3 md:space-x-4 w-full md:w-auto">
               <span>Schedule a Visit</span>
               <ArrowRight size={32} />
             </button>
