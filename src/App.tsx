@@ -128,7 +128,8 @@ const ServiceCard = ({
   isHovered: boolean;
   onHover: () => void;
   key?: React.Key;
-}) => {  return (
+}) => {
+  return (
     <motion.div 
       className="relative h-[450px] rounded-[2.5rem] overflow-hidden cursor-pointer group shadow-lg"
       onMouseEnter={onHover}
@@ -150,6 +151,9 @@ const ServiceCard = ({
         className="absolute inset-0 w-full h-full object-cover"
         animate={{ scale: isHovered ? 1.1 : 1 }}
         transition={{ duration: 0.8 }}
+        onError={(e) => {
+          (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(service.title)}&background=8FB6E8&color=fff&size=512`;
+        }}
       />
       <div className={`absolute inset-0 bg-gradient-to-t from-brand-deep/90 via-brand-deep/30 to-transparent transition-opacity duration-500 ${isHovered ? 'opacity-100' : 'opacity-80'}`} />
       
@@ -203,7 +207,14 @@ const MobileServiceCard = ({
       }}
       transition={{ type: "spring", stiffness: 150, damping: 20 }}
     >
-      <img src={service.image} alt={service.title} className="absolute inset-0 w-full h-full object-cover" />
+      <img 
+        src={service.image} 
+        alt={service.title} 
+        className="absolute inset-0 w-full h-full object-cover" 
+        onError={(e) => {
+          (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(service.title)}&background=8FB6E8&color=fff&size=512`;
+        }}
+      />
       <div className={`absolute inset-0 bg-gradient-to-t from-brand-deep/90 via-brand-deep/20 to-transparent transition-opacity duration-500 ${isInView ? 'opacity-100' : 'opacity-80'}`} />
       
       <div className="absolute inset-0 p-8 flex flex-col justify-end text-white">
@@ -441,6 +452,9 @@ export default function App() {
             src="https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&q=80&w=2400" 
             alt="Perfect Radiant Smile" 
             className="w-full h-full object-cover object-center scale-105"
+            onError={(e) => {
+              (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&q=80&w=2400";
+            }}
           />
           <div className="absolute inset-0 bg-black/20" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
@@ -581,11 +595,32 @@ export default function App() {
             >
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-4">
-                  <img src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&q=80&w=800" alt="Modern Dental Office" className="rounded-3xl shadow-xl hover:scale-[1.02] transition-transform duration-500" />
-                  <img src="https://images.openai.com/static-rsc-4/KAbPXMCHhTM0jQmtknNdURx6kGh7ZYdV8kx3S_--luTBHVM4W7OQ5ewLum_WfSasL2t_mpp-OoE1NCo9QLZy61n8W6JMFJ-54NtJtGXKHApm-wbmGvpulZJN4NhQH9i6HQ7kBfhQIaqdwSstQfAaownn0ZTgcdh7i-y5mXwXKXbwwJzAyVU14JJKfj4VoanP?purpose=fullsize" alt="Clinic Corridor" className="rounded-3xl shadow-xl h-48 w-full object-cover hover:scale-[1.02] transition-transform duration-500" />
+                  <img 
+                    src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&q=80&w=800" 
+                    alt="Modern Dental Office" 
+                    className="rounded-3xl shadow-xl hover:scale-[1.02] transition-transform duration-500" 
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=800";
+                    }}
+                  />
+                  <img 
+                    src="https://images.openai.com/static-rsc-4/KAbPXMCHhTM0jQmtknNdURx6kGh7ZYdV8kx3S_--luTBHVM4W7OQ5ewLum_WfSasL2t_mpp-OoE1NCo9QLZy61n8W6JMFJ-54NtJtGXKHApm-wbmGvpulZJN4NhQH9i6HQ7kBfhQIaqdwSstQfAaownn0ZTgcdh7i-y5mXwXKXbwwJzAyVU14JJKfj4VoanP?purpose=fullsize" 
+                    alt="Clinic Corridor" 
+                    className="rounded-3xl shadow-xl h-48 w-full object-cover hover:scale-[1.02] transition-transform duration-500" 
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1559839734-2b71f1536783?auto=format&fit=crop&q=80&w=800";
+                    }}
+                  />
                 </div>
                 <div className="pt-12">
-                  <img src="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&q=80&w=800" alt="High-tech Treatment Room" className="rounded-3xl shadow-xl h-full object-cover hover:scale-[1.02] transition-transform duration-500" />
+                  <img 
+                    src="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&q=80&w=800" 
+                    alt="High-tech Treatment Room" 
+                    className="rounded-3xl shadow-xl h-full object-cover hover:scale-[1.02] transition-transform duration-500" 
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&q=80&w=800";
+                    }}
+                  />
                 </div>
               </div>
               <div className="absolute -bottom-6 -right-6 bg-brand-orange text-white p-8 rounded-3xl shadow-2xl hidden md:block">
@@ -798,7 +833,15 @@ export default function App() {
               <div className="flex items-center justify-center lg:justify-start space-x-6">
                 <div className="flex -space-x-3 md:-space-x-4">
                   {[1,2,3,4].map(idx => (
-                    <img key={idx} src={`https://i.pravatar.cc/100?u=${idx}`} className="w-10 w-10 md:w-14 md:h-14 rounded-full border-2 md:border-4 border-white object-cover" />
+                    <img 
+                      key={idx} 
+                      src={`https://i.pravatar.cc/100?u=${idx}`} 
+                      alt={`Patient avatar ${idx}`}
+                      className="w-10 h-10 md:w-14 md:h-14 rounded-full border-2 md:border-4 border-white object-cover" 
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=Patient+${idx}&background=8FB6E8&color=fff`;
+                      }}
+                    />
                   ))}
                   <div className="w-10 h-10 md:w-14 md:h-14 rounded-full border-2 md:border-4 border-white bg-brand-sky flex items-center justify-center text-brand-deep font-bold text-sm">
                     +2k
